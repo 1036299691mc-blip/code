@@ -1,0 +1,685 @@
+ (cd "$(git rev-parse --show-toplevel)" && git apply --3way <<'EOF' 
+diff --git a/index.html b/index.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..237ecdfbaf40e5240b96f0d27c00212beadcf68d
+--- /dev/null
++++ b/index.html
+@@ -0,0 +1,675 @@
++<!DOCTYPE html>
++<html lang="zh-CN">
++<head>
++  <meta charset="UTF-8" />
++  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++  <title>Neon Rain | 赛博朋克夜幕</title>
++  <link rel="preconnect" href="https://fonts.googleapis.com" />
++  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
++  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
++  <style>
++    :root {
++      --bg: #05060a;
++      --primary: #38f8ff;
++      --accent: #ff3fa4;
++      --glow: rgba(56, 248, 255, 0.35);
++      --panel: rgba(255, 255, 255, 0.05);
++      --text: #cfe8ff;
++      --muted: #94a3b8;
++      --warning: #facc15;
++      --success: #22d3ee;
++    }
++
++    * {
++      box-sizing: border-box;
++      margin: 0;
++      padding: 0;
++    }
++
++    body {
++      min-height: 100vh;
++      font-family: "Roboto Mono", monospace;
++      background: radial-gradient(circle at 10% 20%, rgba(56, 248, 255, 0.15), transparent 22%),
++        radial-gradient(circle at 85% 10%, rgba(255, 63, 164, 0.12), transparent 25%),
++        radial-gradient(circle at 50% 60%, rgba(14, 165, 233, 0.12), transparent 28%),
++        #05060a;
++      color: var(--text);
++      overflow: hidden;
++    }
++
++    .noise {
++      position: fixed;
++      inset: 0;
++      pointer-events: none;
++      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.08"/></svg>');
++      mix-blend-mode: soft-light;
++      z-index: 2;
++      animation: shift 12s infinite linear;
++    }
++
++    @keyframes shift {
++      0% { transform: translate3d(0,0,0); }
++      100% { transform: translate3d(-5%, -5%, 0); }
++    }
++
++    canvas#rain {
++      position: fixed;
++      inset: 0;
++      z-index: 1;
++      pointer-events: none;
++      filter: drop-shadow(0 0 6px rgba(56, 248, 255, 0.6));
++    }
++
++    .grid {
++      position: fixed;
++      inset: 0;
++      background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
++        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
++      background-size: 60px 60px;
++      mask-image: radial-gradient(circle at center, black, transparent 70%);
++      opacity: 0.3;
++      z-index: 0;
++      transform: perspective(900px) rotateX(58deg);
++      transform-origin: top;
++    }
++
++    .container {
++      position: relative;
++      z-index: 3;
++      max-width: 1200px;
++      margin: 0 auto;
++      padding: 32px 24px 48px;
++    }
++
++    header {
++      display: flex;
++      align-items: center;
++      justify-content: space-between;
++      margin-bottom: 28px;
++      gap: 12px;
++    }
++
++    .brand {
++      display: flex;
++      align-items: center;
++      gap: 10px;
++      text-transform: uppercase;
++      letter-spacing: 3px;
++      font-weight: 700;
++      font-family: "Orbitron", sans-serif;
++      color: var(--primary);
++      text-shadow: 0 0 8px rgba(56, 248, 255, 0.8);
++    }
++
++    .logo {
++      width: 36px;
++      height: 36px;
++      border: 2px solid var(--primary);
++      border-radius: 10px;
++      box-shadow: 0 0 12px var(--glow), inset 0 0 12px rgba(255, 255, 255, 0.08);
++      display: grid;
++      place-items: center;
++      position: relative;
++    }
++
++    .logo::before {
++      content: "";
++      width: 60%;
++      height: 2px;
++      background: linear-gradient(90deg, transparent, var(--primary), transparent);
++      animation: pulse 2s infinite;
++    }
++
++    @keyframes pulse {
++      0%, 100% { transform: scaleX(0.6); opacity: 0.6; }
++      50% { transform: scaleX(1.1); opacity: 1; }
++    }
++
++    nav {
++      display: flex;
++      align-items: center;
++      gap: 18px;
++      color: var(--muted);
++      font-size: 0.95rem;
++    }
++
++    nav a {
++      text-decoration: none;
++      color: inherit;
++      position: relative;
++      padding-bottom: 6px;
++      transition: color 0.2s ease;
++    }
++
++    nav a::after {
++      content: "";
++      position: absolute;
++      left: 0;
++      bottom: 0;
++      width: 100%;
++      height: 2px;
++      background: linear-gradient(90deg, transparent, var(--primary), transparent);
++      transform: scaleX(0);
++      transform-origin: center;
++      transition: transform 0.25s ease;
++      box-shadow: 0 0 10px rgba(56, 248, 255, 0.6);
++    }
++
++    nav a:hover {
++      color: var(--primary);
++    }
++
++    nav a:hover::after {
++      transform: scaleX(1);
++    }
++
++    .hero {
++      display: grid;
++      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
++      gap: 26px;
++      align-items: center;
++      margin-top: 12px;
++    }
++
++    .hero-text h1 {
++      font-family: "Orbitron", sans-serif;
++      font-size: clamp(2.2rem, 4vw, 3.2rem);
++      margin-bottom: 12px;
++      line-height: 1.1;
++      color: #e5f6ff;
++      text-shadow: 0 0 14px rgba(56, 248, 255, 0.75), 0 0 18px rgba(255, 63, 164, 0.4);
++    }
++
++    .hero-text h1 span {
++      color: var(--accent);
++      text-shadow: 0 0 10px rgba(255, 63, 164, 0.8);
++      display: inline-block;
++      animation: glitch 2.8s infinite;
++    }
++
++    @keyframes glitch {
++      0%, 95%, 100% { transform: translate(0); text-shadow: 0 0 14px rgba(56, 248, 255, 0.75), 0 0 18px rgba(255, 63, 164, 0.4); }
++      96% { transform: translate(-2px, 1px); text-shadow: 4px 0 rgba(56, 248, 255, 0.8), -4px 0 rgba(255, 63, 164, 0.8); }
++      98% { transform: translate(2px, -1px); text-shadow: -4px 0 rgba(56, 248, 255, 0.8), 4px 0 rgba(255, 63, 164, 0.8); }
++    }
++
++    .hero-text p {
++      color: var(--muted);
++      line-height: 1.7;
++      margin-bottom: 18px;
++      max-width: 620px;
++    }
++
++    .cta {
++      display: flex;
++      align-items: center;
++      gap: 16px;
++      flex-wrap: wrap;
++    }
++
++    .btn {
++      padding: 12px 18px;
++      border: 1px solid var(--primary);
++      color: var(--primary);
++      background: rgba(56, 248, 255, 0.08);
++      text-decoration: none;
++      letter-spacing: 1px;
++      text-transform: uppercase;
++      font-weight: 600;
++      border-radius: 10px;
++      box-shadow: 0 0 16px var(--glow);
++      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
++    }
++
++    .btn:hover {
++      background: rgba(255, 63, 164, 0.12);
++      color: #fff;
++      border-color: var(--accent);
++      box-shadow: 0 0 18px rgba(255, 63, 164, 0.6), 0 0 24px var(--glow);
++      transform: translateY(-2px);
++    }
++
++    .btn.secondary {
++      border-color: var(--accent);
++      color: var(--accent);
++      background: rgba(255, 63, 164, 0.08);
++      box-shadow: 0 0 14px rgba(255, 63, 164, 0.5);
++    }
++
++    .status-panel {
++      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(56, 248, 255, 0.08));
++      border: 1px solid rgba(255, 255, 255, 0.1);
++      border-radius: 16px;
++      padding: 18px;
++      box-shadow: 0 0 22px rgba(0, 0, 0, 0.45), 0 0 18px var(--glow);
++      backdrop-filter: blur(12px);
++      position: relative;
++      overflow: hidden;
++    }
++
++    .status-panel::before,
++    .status-panel::after {
++      content: "";
++      position: absolute;
++      inset: 0;
++      border-radius: inherit;
++      border: 1px solid rgba(56, 248, 255, 0.08);
++      transform: rotate(1deg);
++      pointer-events: none;
++    }
++
++    .status-panel::after {
++      transform: rotate(-1deg);
++      border-color: rgba(255, 63, 164, 0.08);
++    }
++
++    .panel-header {
++      display: flex;
++      align-items: center;
++      justify-content: space-between;
++      margin-bottom: 12px;
++      color: var(--muted);
++      letter-spacing: 1px;
++      font-size: 0.92rem;
++    }
++
++    .badge {
++      display: inline-flex;
++      align-items: center;
++      gap: 6px;
++      padding: 6px 10px;
++      border-radius: 999px;
++      border: 1px solid rgba(56, 248, 255, 0.4);
++      color: var(--primary);
++      box-shadow: 0 0 12px var(--glow);
++      background: rgba(56, 248, 255, 0.08);
++      font-size: 0.85rem;
++    }
++
++    .stat-list {
++      display: grid;
++      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
++      gap: 12px;
++    }
++
++    .stat {
++      background: rgba(255, 255, 255, 0.04);
++      border: 1px solid rgba(255, 255, 255, 0.08);
++      padding: 12px;
++      border-radius: 12px;
++      box-shadow: inset 0 0 12px rgba(56, 248, 255, 0.12);
++    }
++
++    .stat small {
++      color: var(--muted);
++      letter-spacing: 1px;
++      text-transform: uppercase;
++      font-size: 0.75rem;
++    }
++
++    .stat strong {
++      display: block;
++      margin-top: 6px;
++      font-size: 1.25rem;
++      color: #e0f2fe;
++    }
++
++    .glow-line {
++      width: 100%;
++      height: 1px;
++      background: linear-gradient(90deg, transparent, rgba(56, 248, 255, 0.9), transparent);
++      margin: 20px 0;
++      box-shadow: 0 0 12px var(--glow);
++      position: relative;
++      overflow: hidden;
++    }
++
++    .glow-line::after {
++      content: "";
++      position: absolute;
++      width: 30px;
++      height: 100%;
++      background: linear-gradient(90deg, transparent, #fff, transparent);
++      animation: sweep 3s infinite;
++    }
++
++    @keyframes sweep {
++      0% { transform: translateX(-120%); }
++      100% { transform: translateX(220%); }
++    }
++
++    .cards {
++      display: grid;
++      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
++      gap: 16px;
++    }
++
++    .card {
++      position: relative;
++      padding: 18px;
++      border-radius: 14px;
++      background: rgba(255, 255, 255, 0.04);
++      border: 1px solid rgba(255, 255, 255, 0.08);
++      box-shadow: 0 0 18px rgba(56, 248, 255, 0.08), inset 0 0 14px rgba(255, 255, 255, 0.04);
++      transition: transform 0.2s ease, border-color 0.2s ease;
++      overflow: hidden;
++    }
++
++    .card:hover {
++      transform: translateY(-4px);
++      border-color: rgba(56, 248, 255, 0.4);
++      box-shadow: 0 0 24px rgba(56, 248, 255, 0.2);
++    }
++
++    .card h3 {
++      font-family: "Orbitron", sans-serif;
++      margin-bottom: 8px;
++      color: #e0f2fe;
++    }
++
++    .card p {
++      color: var(--muted);
++      line-height: 1.6;
++      font-size: 0.95rem;
++    }
++
++    .chip-row {
++      display: flex;
++      align-items: center;
++      gap: 8px;
++      margin-top: 12px;
++      flex-wrap: wrap;
++    }
++
++    .chip {
++      padding: 6px 10px;
++      border-radius: 999px;
++      background: rgba(56, 248, 255, 0.12);
++      border: 1px solid rgba(56, 248, 255, 0.35);
++      color: #d9f8ff;
++      font-size: 0.85rem;
++      letter-spacing: 0.5px;
++      text-shadow: 0 0 8px rgba(56, 248, 255, 0.6);
++    }
++
++    .live-bar {
++      margin-top: 18px;
++      display: flex;
++      align-items: center;
++      gap: 10px;
++      font-size: 0.92rem;
++      color: var(--muted);
++    }
++
++    .dot {
++      width: 10px;
++      height: 10px;
++      border-radius: 50%;
++      background: #22d3ee;
++      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
++      animation: blink 1.4s infinite;
++    }
++
++    @keyframes blink {
++      0%, 100% { opacity: 0.2; }
++      50% { opacity: 1; }
++    }
++
++    footer {
++      margin-top: 28px;
++      display: flex;
++      justify-content: space-between;
++      align-items: center;
++      gap: 12px;
++      color: var(--muted);
++      font-size: 0.85rem;
++      flex-wrap: wrap;
++    }
++
++    .bars {
++      flex: 1;
++      max-width: 360px;
++      height: 6px;
++      background: rgba(255, 255, 255, 0.05);
++      border-radius: 10px;
++      overflow: hidden;
++      display: grid;
++      grid-template-columns: repeat(24, 1fr);
++      gap: 2px;
++    }
++
++    .bars span {
++      display: block;
++      height: 100%;
++      background: linear-gradient(180deg, var(--accent), var(--primary));
++      animation: wave 1.6s infinite ease-in-out;
++      opacity: 0.65;
++      box-shadow: 0 0 12px rgba(56, 248, 255, 0.4);
++    }
++
++    .bars span:nth-child(2n) { animation-delay: 0.08s; opacity: 0.7; }
++    .bars span:nth-child(3n) { animation-delay: 0.14s; opacity: 0.75; }
++    .bars span:nth-child(5n) { animation-delay: 0.22s; opacity: 0.85; }
++
++    @keyframes wave {
++      0% { transform: scaleY(0.2); }
++      50% { transform: scaleY(1); }
++      100% { transform: scaleY(0.2); }
++    }
++
++    .flash {
++      position: fixed;
++      inset: 0;
++      pointer-events: none;
++      background: radial-gradient(circle at 40% 20%, rgba(255, 255, 255, 0.16), transparent 40%);
++      opacity: 0;
++      transition: opacity 0.6s ease;
++      z-index: 2;
++    }
++
++    @media (max-width: 768px) {
++      nav { gap: 12px; }
++      .hero-text h1 { font-size: clamp(2rem, 6vw, 2.6rem); }
++      header { flex-direction: column; align-items: flex-start; }
++    }
++  </style>
++</head>
++<body>
++  <canvas id="rain"></canvas>
++  <div class="grid"></div>
++  <div class="noise"></div>
++  <div class="flash" id="flash"></div>
++  <div class="container">
++    <header>
++      <div class="brand">
++        <div class="logo"></div>
++        NEON // RAIN
++      </div>
++      <nav>
++        <a href="#">信号</a>
++        <a href="#">电台</a>
++        <a href="#">街区</a>
++        <a href="#">终端</a>
++      </nav>
++    </header>
++
++    <section class="hero">
++      <div class="hero-text">
++        <h1>雨夜之下，<span>霓虹</span>仍闪耀</h1>
++        <p>
++          这是通往赛博城的入口。墨蓝的夜幕和冷静的霓虹交织，雨滴在玻璃幕墙上拖出光线。你听到远处的电子乐，闻到空气里湿润的金属味，所有信号正等待你的接入。
++        </p>
++        <div class="cta">
++          <a class="btn" href="#">立即接入</a>
++          <a class="btn secondary" href="#">浏览档案</a>
++        </div>
++        <div class="live-bar">
++          <div class="dot"></div>
++          <span id="live-text">同步数据流...</span>
++        </div>
++      </div>
++
++      <div class="status-panel">
++        <div class="panel-header">
++          <span>NODE STATUS</span>
++          <span class="badge">LIVE LINK</span>
++        </div>
++        <div class="stat-list">
++          <div class="stat">
++            <small>坐标</small>
++            <strong>Sector 7G</strong>
++          </div>
++          <div class="stat">
++            <small>湿度</small>
++            <strong>88%</strong>
++          </div>
++          <div class="stat">
++            <small>温度</small>
++            <strong>14°C</strong>
++          </div>
++          <div class="stat">
++            <small>电量</small>
++            <strong>92%</strong>
++          </div>
++          <div class="stat">
++            <small>信号</small>
++            <strong id="signal">54 ms</strong>
++          </div>
++          <div class="stat">
++            <small>安全等级</small>
++            <strong style="color: var(--warning);">Alpha</strong>
++          </div>
++        </div>
++      </div>
++    </section>
++
++    <div class="glow-line"></div>
++
++    <section class="cards">
++      <article class="card">
++        <h3>雨声频道</h3>
++        <p>混合城市广播、模拟信噪与空轨列车的低鸣，编织一个属于夜行者的私人声场。</p>
++        <div class="chip-row">
++          <span class="chip">Lo-Fi</span>
++          <span class="chip">Night Drive</span>
++          <span class="chip">Codec 44.1k</span>
++        </div>
++      </article>
++
++      <article class="card">
++        <h3>光迹档案</h3>
++        <p>记录每一道霓虹闪烁的瞬间，街角灯牌的电压波动与雨滴折射，构成一幅数据化的夜色。</p>
++        <div class="chip-row">
++          <span class="chip">RGB Noise</span>
++          <span class="chip">Long Exposure</span>
++        </div>
++      </article>
++
++      <article class="card">
++        <h3>信号终端</h3>
++        <p>实时链路监控，动态延迟与带宽曲线，确保你对赛博城的连接如同刀锋般顺滑。</p>
++        <div class="chip-row">
++          <span class="chip">Low Latency</span>
++          <span class="chip">Encrypted</span>
++          <span class="chip">Beam</span>
++        </div>
++      </article>
++    </section>
++
++    <footer>
++      <div class="bars" aria-hidden="true" id="bars"></div>
++      <div>CYBERPUNK RAIN • NEON DISTRICT • 2049</div>
++    </footer>
++  </div>
++
++  <script>
++    const canvas = document.getElementById('rain');
++    const ctx = canvas.getContext('2d');
++    let drops = [];
++    const dropCount = 240;
++    const flash = document.getElementById('flash');
++
++    function resize() {
++      canvas.width = window.innerWidth;
++      canvas.height = window.innerHeight;
++      drops = Array.from({ length: dropCount }, () => createDrop());
++    }
++
++    function createDrop() {
++      return {
++        x: Math.random() * canvas.width,
++        y: Math.random() * canvas.height,
++        len: 8 + Math.random() * 14,
++        speed: 6 + Math.random() * 10,
++        alpha: 0.25 + Math.random() * 0.45,
++      };
++    }
++
++    function draw() {
++      ctx.clearRect(0, 0, canvas.width, canvas.height);
++      ctx.strokeStyle = 'rgba(56, 248, 255, 0.5)';
++      ctx.lineWidth = 1.2;
++      ctx.lineCap = 'round';
++
++      drops.forEach((d) => {
++        ctx.globalAlpha = d.alpha;
++        ctx.beginPath();
++        ctx.moveTo(d.x, d.y);
++        ctx.lineTo(d.x + 2, d.y + d.len);
++        ctx.stroke();
++        d.y += d.speed;
++        d.x += 0.5;
++        if (d.y > canvas.height || d.x > canvas.width) {
++          d.x = Math.random() * canvas.width;
++          d.y = -10;
++        }
++      });
++
++      requestAnimationFrame(draw);
++    }
++
++    function randomFlash() {
++      flash.style.opacity = Math.random() > 0.88 ? 0.32 : 0;
++    }
++
++    function updateSignal() {
++      const ping = 40 + Math.random() * 40;
++      document.getElementById('signal').textContent = `${ping.toFixed(0)} ms`;
++    }
++
++    function animateBars() {
++      const bars = document.getElementById('bars');
++      if (!bars.children.length) {
++        for (let i = 0; i < 24; i++) {
++          const span = document.createElement('span');
++          span.style.animationDelay = `${Math.random() * 0.6}s`;
++          bars.appendChild(span);
++        }
++      }
++      requestAnimationFrame(animateBars);
++    }
++
++    function cycleLiveText() {
++      const messages = [
++        '同步数据流...',
++        '扫描街区频段...',
++        '解码霓虹信标...',
++        '校准雨夜天线...'
++      ];
++      let index = 0;
++      setInterval(() => {
++        index = (index + 1) % messages.length;
++        document.getElementById('live-text').textContent = messages[index];
++      }, 2200);
++    }
++
++    window.addEventListener('resize', resize);
++    resize();
++    draw();
++    animateBars();
++    cycleLiveText();
++    setInterval(randomFlash, 1800);
++    setInterval(updateSignal, 2600);
++  </script>
++</body>
++</html>
+ 
+EOF
+)
